@@ -1,6 +1,6 @@
 # kdump-analyzer
 
-Linux 커널 패닉 덤프(`vmcore`)와 Windows 블루스크린 덤프를 분석하는 도구입니다. 덤프에 맞는 디버그 커널로 `crash`(Windows는 `cdb`)를 실행해 리포트 한 장을 만들고, 원하면 LLM으로 원인과 조치까지 정리합니다.
+Linux 커널 패닉 덤프(`vmcore`)와 Windows 블루스크린 덤프를 분석하는 도구입니다. Linux에서는 덤프에 맞는 디버그 커널로 `crash`를 실행하고, Windows에서는 `cdb`를 사용합니다. 분석 결과를 리포트로 만들고, 필요하면 LLM으로 원인과 조치를 검토합니다.
 
 [![CI](https://github.com/621dev/kdump-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/621dev/kdump-analyzer/actions/workflows/ci.yml)
 
@@ -13,6 +13,15 @@ Linux 커널 패닉 덤프(`vmcore`)와 Windows 블루스크린 덤프를 분석
 3. 필요하면 생성한 리포트에 LLM 분석을 추가합니다. Linux에서는 저장한 리포트를 `--llm-report`로 다시 분석할 수 있습니다.
 
 Linux와 Windows CI는 가짜 덤프 또는 디버거를 사용해 장애 유형 판정, JSON 요약, 오류 경로를 확인합니다. 테스트 방법과 실제 덤프를 사용하는 VM 검증 절차는 [개발과 검증](docs/development.md)에 있습니다.
+
+### 리포트 예시
+
+[Linux OOM 테스트](tests/run-tests.sh)의 합성 덤프와 커널 로그를 바탕으로 리포트의 두 줄을 발췌했습니다. 로그에 OOM 기록이 여러 개 있으면 패닉 직전의 마지막 기록을 판정 근거로 표시합니다.
+
+```text
+type:      메모리 부족 (OOM, panic_on_oom) [oom]
+evidence:  python3 invoked oom-killer: gfp_mask=0x140dca(GFP_HIGHUSER_MOVABLE), order=0, oom_score_adj=0
+```
 
 ## 구성
 
@@ -58,7 +67,7 @@ python kdump-analyzer/webui/kdump-webui.py
 2. **서버 준비** 탭에서 빠진 항목(crash, 디버그 커널, kdump 설정)을 설치합니다.
 3. 덤프 목록에서 **리포트** 또는 **리포트 + LLM 분석**을 누릅니다.
 
-분석할 서버에는 아무것도 설치하지 않아도 됩니다. 서버에는 SSH 키로 접속하는 계정과 비밀번호 없는 sudo가 필요합니다.
+무설치 모드에서는 웹 UI가 분석 스크립트를 원격 임시 디렉터리로 보내 실행합니다. 서버에는 SSH 키로 접속할 수 있어야 하며 OS별 디버거 등 분석에 필요한 구성 요소가 있어야 합니다. Linux에서 원격 sudo를 사용하려면 비밀번호 없이 실행할 수 있어야 합니다.
 
 ## 문서
 
