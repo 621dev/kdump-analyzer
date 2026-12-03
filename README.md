@@ -6,6 +6,14 @@ Linux 커널 패닉 덤프(`vmcore`)와 Windows 블루스크린 덤프를 분석
 
 [변경 기록](CHANGELOG.md) · [릴리스](https://github.com/621dev/kdump-analyzer/releases) · [라이선스 (MIT)](LICENSE)
 
+## 덤프에서 장애 근거까지
+
+1. Linux 분석기는 덤프의 커널 버전을 확인하고 대응하는 디버그 커널(`vmlinux`)을 찾습니다. Windows 분석기는 `cdb`로 버그체크 정보를 수집합니다.
+2. 분석 결과를 장애 유형과 근거가 포함된 리포트로 정리합니다. SSH를 쓰는 웹 UI에서는 서버별 덤프 목록과 리포트 생성 흐름을 한 화면에서 다룹니다.
+3. 필요하면 생성한 리포트에 LLM 분석을 추가합니다. Linux에서는 저장한 리포트를 `--llm-report`로 다시 분석할 수 있습니다.
+
+Linux와 Windows CI는 가짜 덤프 또는 디버거를 사용해 장애 유형 판정, JSON 요약, 오류 경로를 확인합니다. 테스트 방법과 실제 덤프를 사용하는 VM 검증 절차는 [개발과 검증](docs/development.md)에 있습니다.
+
 ## 구성
 
 | 구성 | 실행 위치 | 하는 일 |
